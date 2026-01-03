@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: licencias_db
+    environment:
+      POSTGRES_USER: lic_user
+      POSTGRES_PASSWORD: lic_pass
+      POSTGRES_DB: licencias
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lic_user -d licencias"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: C:\Users\chuch\Documents\github\jacc_licencias_apI
+      dockerfile: C:\Users\chuch\Documents\docker\Dockerfile
+    env_file:
+      - C:\Users\chuch\Documents\github\jacc_licencias_apI\.env
+
+    environment:
+      DATABASE_URL: postgresql+psycopg2://lic_user:lic_pass@db:5432/licencias
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
